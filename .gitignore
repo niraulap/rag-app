@@ -1,0 +1,17 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Generated index (rebuilt from docs/ on first run)
+vector_store.json
+
+# Editor / OS
+.idea/
+.DS_Store
