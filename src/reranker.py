@@ -10,7 +10,7 @@ def get_reranker(model_name=MODEL_NAME):
     return CrossEncoder(model_name)
 
 
-def rerank(reranker, question, results, k=4):
+def rerank(reranker, question, results, k=4, min_score=None):
     """Re-score retrieved chunks by reading the question and each chunk together.
 
     results: (chunk, score) pairs from any search, best first.
@@ -19,6 +19,8 @@ def rerank(reranker, question, results, k=4):
     Each returned chunk gets a copy of its metadata with 'retrieval_rank' added
     (its position before re-ranking), so you can see what the re-ranker moved.
     Scores are raw model scores: higher = more relevant, and they can be negative.
+    If min_score is set, chunks scoring below it are dropped -- possibly all of them,
+    which means "nothing in the documents answers this".
     """
     if not results:
         return []
@@ -29,6 +31,8 @@ def rerank(reranker, question, results, k=4):
     order = sorted(range(len(results)), key=lambda i: scores[i], reverse=True)[:k]
     reranked = []
     for i in order:
+        if min_score is not None and scores[i] < min_score:
+            continue
         chunk = results[i][0]
         labelled = chunk.model_copy(update={"metadata": {**chunk.metadata, "retrieval_rank": i + 1}})
         reranked.append((labelled, float(scores[i])))

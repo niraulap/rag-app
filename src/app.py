@@ -21,6 +21,7 @@ STORE_FILE = PROJECT_ROOT / "vector_store.json"
 TOP_K = 4
 CANDIDATES = 20     # how many each search returns before merging
 MODES = ("hybrid", "vector", "bm25")
+RERANK_MIN_SCORE = RERANK_MIN_SCORE = -7.0   # chosen with retrieval_eval.py: keeps 15/15 answers, refuses 4/4 unanswerable   # re-ranker score below this = not relevant (chosen with retrieval_eval.py)
 
 
 def get_store(embedder, rebuild=False):
@@ -75,7 +76,11 @@ def main():
         else:
             results = hybrid_retrieve(store, bm25, question, k=fetch, candidates=CANDIDATES)
         if use_rerank:
-            results = rerank(reranker, question, results, k=TOP_K)
+            results = rerank(reranker, question, results, k=TOP_K, min_score=RERANK_MIN_SCORE)
+            if not results:
+                # Nothing relevant: refuse here instead of letting Claude guess (and pay for nothing)
+                print("\nClaude: I couldn't find anything in your documents that answers that.")
+                continue
         print("\n" + format_retrieved(results))
         result = generate(llm, build_messages(question, results))
         print("\nClaude: " + format_response(result["answer"], results))

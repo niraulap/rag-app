@@ -3,6 +3,8 @@ Retrieval eval: does each search setup put the answer chunk in front of Claude?
 No Claude calls -- everything runs locally and costs nothing.
 
 Run:  python src/retrieval_eval.py            (vector, bm25, hybrid, hybrid + MiniLM re-ranker)
+      Questions with "answer_chunks": [] are unanswerable; they are only used to pick the
+      re-ranker score cutoff (see the last table).
       python src/retrieval_eval.py --bge      (also test the bigger BAAI/bge-reranker-base)
 
 Metrics (k = TOP_K chunks sent to Claude):
@@ -37,8 +39,33 @@ def first_hit_rank(results, answer_chunks):
     return None
 
 
+def cutoff_table(reranker, store, bm25, answerable, unanswerable):
+    """For several cutoffs: how many answerable questions keep their answer chunk,
+    and how many unanswerable questions are correctly refused (every chunk below the cutoff)."""
+    def all_scores(q):
+        return rerank(reranker, q, hybrid_retrieve(store, bm25, q, k=CANDIDATES), k=CANDIDATES)
+
+    answer_scores = []          # best score among the answer chunks, per answerable question
+    for item in answerable:
+        scored = all_scores(item["question"])
+        hits = [s for c, s in scored if c.metadata["chunk_id"] in item["answer_chunks"]]
+        answer_scores.append(max(hits) if hits else float("-inf"))
+    top_scores = [all_scores(item["question"])[0][1] for item in unanswerable]
+
+    print("\nRe-ranker score cutoff (hybrid+MiniLM):\n")
+    print("  best answer-chunk score, answerable:   " + ", ".join(f"{s:+.1f}" for s in sorted(answer_scores)))
+    print("  top score, unanswerable:               " + ", ".join(f"{s:+.1f}" for s in sorted(top_scores)))
+    print(f"\n  {'cutoff':>7}{'answer kept':>14}{'unanswerable refused':>23}")
+    for cutoff in (-5, -3, -1, 0, 1, 3):
+        kept = sum(s >= cutoff for s in answer_scores)
+        refused = sum(s < cutoff for s in top_scores)
+        print(f"  {cutoff:>+7}{kept:>8}/{len(answer_scores):<5}{refused:>14}/{len(top_scores)}")
+
+
 def main():
-    golden = json.loads(GOLDEN_FILE.read_text(encoding="utf-8"))
+    golden_all = json.loads(GOLDEN_FILE.read_text(encoding="utf-8"))
+    golden = [g for g in golden_all if g["answer_chunks"]]          # answerable
+    unanswerable = [g for g in golden_all if not g["answer_chunks"]]
 
     documents, _ = load_documents(PROJECT_ROOT / "docs")
     chunks = chunk_documents(documents)
@@ -68,7 +95,7 @@ def main():
 
     # ---- Summary table ----
     n = len(golden)
-    print(f"\n{n} questions, top {TOP_K} chunks sent to Claude, {len(chunks)} chunks in the index\n")
+    print(f"\n{n} answerable questions, top {TOP_K} chunks sent to Claude, {len(chunks)} chunks in the index\n")
     print(f"{'setup':<18}{'Hit@1':>8}{'Hit@' + str(TOP_K):>8}{'MRR':>8}")
     print("-" * 42)
     for name, r in ranks.items():
@@ -84,6 +111,9 @@ def main():
     for i, item in enumerate(golden):
         row = "".join(f"{('#' + str(ranks[s][i])) if ranks[s][i] else '-':>13}" for s in names)
         print(f"{item['question'][:50]:<52}{item['type']:<14}{row}")
+
+    if unanswerable:
+        cutoff_table(rerankers["MiniLM"], store, bm25, golden, unanswerable)
 
 
 if __name__ == "__main__":
