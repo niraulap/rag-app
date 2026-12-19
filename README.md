@@ -40,6 +40,20 @@ rag-app/
 └── README.md
 ```
 
+## Requirements
+
+```
+pypdf
+langchain-core
+langchain-text-splitters
+langchain-huggingface
+sentence-transformers
+langchain-anthropic
+python-dotenv
+```
+
+These are installed from `requirements.txt` in Setup step 3.
+
 ## Setup
 
 Requires Python 3.12+ and an Anthropic API key from https://console.anthropic.com.
