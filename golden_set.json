@@ -1,0 +1,17 @@
+[
+  {"question": "How is the team's success measured?",                         "answer_chunks": [5, 6], "type": "same wording"},
+  {"question": "What are Project Nightfall's KPIs?",                           "answer_chunks": [5, 6], "type": "synonym"},
+  {"question": "What happens if I steal someone's lunch?",                     "answer_chunks": [0],    "type": "same wording"},
+  {"question": "Which form do I use to file a complaint?",                     "answer_chunks": [1],    "type": "exact term"},
+  {"question": "Is it okay to set up a meeting on Friday afternoon?",          "answer_chunks": [0, 1], "type": "same wording"},
+  {"question": "What clearance level do I need to join Project Nightfall?",    "answer_chunks": [2],    "type": "exact term"},
+  {"question": "What is the punishment for leaking classified information?",   "answer_chunks": [3],    "type": "same wording"},
+  {"question": "Why is the microwave under suspicion?",                        "answer_chunks": [2],    "type": "exact term"},
+  {"question": "Can I hit reply-all on company emails?",                       "answer_chunks": [0],    "type": "synonym"},
+  {"question": "What are the consequences of breaking office rules?",          "answer_chunks": [1],    "type": "synonym"},
+  {"question": "What is the team's mission?",                                  "answer_chunks": [5],    "type": "same wording"},
+  {"question": "How does the team make decisions?",                            "answer_chunks": [5],    "type": "synonym"},
+  {"question": "What happens if I show up to work without coffee?",            "answer_chunks": [0],    "type": "synonym"},
+  {"question": "What should I do when the printer is broken?",                 "answer_chunks": [0],    "type": "synonym"},
+  {"question": "What phrase should team members say without following through?", "answer_chunks": [6], "type": "synonym"}
+]
