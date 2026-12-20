@@ -33,15 +33,7 @@ def format_retrieved(results, preview_chars=150):
     lines = [f"Retrieved chunks (top {len(results)}):"]
     for n, (chunk, score) in enumerate(results, start=1):
         preview = " ".join(chunk.page_content.split())[:preview_chars]
-        m = chunk.metadata
-        found_by = ""
-        if "vector_rank" in m:   # hybrid mode: show where each search ranked this chunk
-            v = f"#{m['vector_rank']}" if m["vector_rank"] else "-"
-            b = f"#{m['bm25_rank']}" if m["bm25_rank"] else "-"
-            found_by = f" | vector {v}, bm25 {b}"
-        if "retrieval_rank" in m:   # re-ranked: show where it was before
-            found_by += f" | was #{m['retrieval_rank']}"
-        lines.append(f"  [{n}] score {score:.4f} | {describe_location(m)}{found_by}")
+        lines.append(f"  [{n}] score {score:.3f} | {describe_location(chunk.metadata)}")
         lines.append(f"      {preview}...")
     return "\n".join(lines)
 

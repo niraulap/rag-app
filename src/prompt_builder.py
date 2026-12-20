@@ -1,29 +1,13 @@
-from pathlib import Path
-
-import yaml
-
 from retriever import describe_location
 
-PROMPTS_FILE = Path(__file__).resolve().parent.parent / "prompts.yaml"
-
-
-def load_prompt(version=None, path=PROMPTS_FILE):
-    """Load one prompt version from prompts.yaml (the 'active' one if version is None).
-
-    Returns {"version", "system", "refusal", "notes"}.
-    """
-    config = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    version = version or config["active"]
-    if version not in config["versions"]:
-        raise ValueError(f"Prompt version '{version}' not in {path.name}. "
-                         f"Available: {', '.join(config['versions'])}")
-    entry = config["versions"][version]
-    return {
-        "version": version,
-        "system": entry["system"].format(refusal=entry["refusal"]).strip(),
-        "refusal": entry["refusal"],
-        "notes": entry.get("notes", ""),
-    }
+SYSTEM_RULES = (
+    "You answer questions using only the context snippets provided below.\n"
+    "Rules:\n"
+    "1. Use only information in the context. Do not use outside knowledge.\n"
+    "2. Cite the snippets you used, like [1] or [2], right after the statement they support.\n"
+    "3. If the context does not contain the answer, say: \"I don't know based on these documents.\"\n"
+    "4. Keep the answer short and clear."
+)
 
 
 def format_context(results):
@@ -34,12 +18,10 @@ def format_context(results):
     return "\n\n".join(blocks)
 
 
-def build_messages(question, results, prompt=None):
-    """Return the messages to send to the model: rules + context, then the question.
-    prompt: a dict from load_prompt(); defaults to the active version in prompts.yaml."""
-    prompt = prompt or load_prompt()
+def build_messages(question, results):
+    """Return the messages to send to the model: rules + context, then the question."""
     context = format_context(results) if results else "(no relevant snippets were found)"
-    system = f"{prompt['system']}\n\nContext:\n{context}"
+    system = f"{SYSTEM_RULES}\n\nContext:\n{context}"
     return [("system", system), ("human", question)]
 
 
