@@ -1,5 +1,7 @@
 # Chat with your documents (RAG from scratch)
 
+> **This is the code from the video.** For the upgraded version with hybrid search (BM25 + vector), cross-encoder re-ranking, a relevance cutoff, versioned prompts, a citation check and a retrieval eval, see [rag-app-2](https://github.com/niraulap/rag-app-2).
+
 A small retrieval-augmented generation (RAG) app: ask questions about your own documents and get answers from Claude that are grounded in those documents, with citations to the exact file and page or line. If the answer isn't in your documents, it says so.
 
 Built in 8 small Python files, one per step, so each piece can be run and understood on its own.
